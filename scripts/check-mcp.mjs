@@ -81,7 +81,7 @@ if (process.argv.includes('--write')) {
 
 // server.json must equal the official MCP registry entry.
 const local = JSON.parse(await readFile(serverJsonPath, 'utf8'))
-const registry = await fetch(`https://registry.modelcontextprotocol.io/v0/servers?search=${encodeURIComponent(local.name)}`,
+const registry = await fetch(`https://registry.modelcontextprotocol.io/v0/servers?search=${encodeURIComponent(local.name)}&version=latest`,
   { signal: AbortSignal.timeout(30_000) }).then(r => r.json())
 const entry = registry.servers?.find(s => s.server.name === local.name && s._meta?.['io.modelcontextprotocol.registry/official']?.isLatest)
 if (!entry) errors.push(`registry: no latest entry named ${local.name}`)
