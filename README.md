@@ -141,7 +141,7 @@ Phones, apps and the screen over MCP; REST adds binary APK upload, account balan
 |---|---|---|
 | `list_phones` | List this project's phones. | – |
 | `create_phone` | Create a phone and wait until it is ready. | `platform?`, `device?`, `model?`, `display_hz?`, `android?`, `name?`, `idle_timeout?`, `max_duration?`, `country?`, `city?`, `network?`, `idempotency_key?`, `google?`, `size?`, `task?`, `auto_start?` |
-| `start_phone` | Resume a parked phone and wait until it is ready; its apps, data and logins are kept. | `phone_id` |
+| `start_phone` | Resume a parked phone and wait until it is ready; its apps, data and logins are kept. | `phone_id`, `idle_timeout?`, `max_duration?` |
 | `park_phone` | Park a phone: shuts it down and stops billing. | `phone_id` |
 | `clone_phone` | Copy a parked phone into new phones: same apps, data and logins, each with its own device identity (new ANDROID_IDs). | `phone_id`, `count?`, `name?`, `start?` |
 | `run_maestro_flow` | Run a Maestro flow (YAML: appId, then steps like launchApp, tapOn, inputText, assertVisible, takeScreenshot) on a running Android phone and get pass/fail per step, the screenshots the flow took and Maestro's log. | `phone_id`, `flow?`, `env?`, `timeout_s?`, `run_id?` |
