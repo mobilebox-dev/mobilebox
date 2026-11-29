@@ -147,7 +147,7 @@ Phones, apps and the screen over MCP; REST adds binary APK upload, account balan
 | `run_maestro_flow` | Run a Maestro flow (YAML: appId, then steps like launchApp, tapOn, inputText, assertVisible, takeScreenshot) on a running Android phone and get pass/fail per step, the screenshots the flow took and Maestro's log. | `phone_id`, `flow?`, `env?`, `timeout_s?`, `run_id?` |
 | `delete_phone` | Delete a phone and everything on it: apps, data and logins. | `phone_id` |
 | `set_device` | Set where the phone is: country and city together, or timezone, locale and GPS one by one, plus the network its IP comes from or a proxy; its battery; the picture its camera app returns; Google services via microG (open source); whether it is a phone or a tablet; and a newer Android version. | `phone_id`, `timezone?`, `locale?`, `location?`, `proxy?`, `country?`, `city?`, `network?`, `battery?`, `camera_image?`, `google?`, `model?`, `android?`, `network_conditions?` |
-| `install_app` | Install or update an app. | `phone_id`, `url?`, `package?`, `grant_permissions?`, `replace?` |
+| `install_app` | Install or update an app. | `phone_id`, `url?`, `build_id?`, `package?`, `grant_permissions?`, `replace?` |
 | `list_apps` | List the apps installed on this phone; with system: true also the phone's own apps (e.g. the browser that opens links), marked system. | `phone_id`, `system?` |
 | `uninstall_app` | Uninstall an app and delete its data. | `phone_id`, `package` |
 | `app_logs` | Read an installed app's own log lines (Android logcat, only that app's processes, crash reports included), how its processes last ended (crash, crash_native, anr, low_memory, user_requested for a force stop, …) and its newest ANR trace (the main thread's stack). | `phone_id`, `package?`, `since?`, `lines?`, `level?` |
@@ -162,6 +162,7 @@ Phones, apps and the screen over MCP; REST adds binary APK upload, account balan
 | `record_screen` | Record the phone's screen as a video for the proof: "start" before the run, then publish_proof stops it and adds an MP4 link to the PR comment (stored and deleted with the proof's screenshots, after 30 days). | `phone_id`, `action` |
 | `publish_proof` | Publish this run's proof for a pull request: returns Markdown to post as the PR comment (passed or failed, duration and cost from the phone's session, up to 3 screenshots, and a link to the screen recording if record_screen started one) and the screenshot URLs. | `phone_id`, `title`, `status`, `screenshots?`, `labels?`, `idempotency_key?` |
 | `request_login` | Your user signs in for you. | `phone_id`, `site?` |
+| `build_app` | Build an iOS app from its source in the cloud (Xcode on a Mac, from any OS) and, with phone_id, install and open it on an iPhone or iPad in the same call. | `build_id?`, `git_url?`, `ref?`, `token?`, `source_url?`, `source_base64?`, `path?`, `scheme?`, `configuration?`, `project?`, `workspace?`, `xcodegen?`, `tuist?`, `platform?`, `phone_id?`, `model?`, `task?` |
 | `request_capability` | Tell Mobilebox what your task needed and didn't get; it's recorded and read by the team. | `what`, `why?` |
 <!-- tools:end -->
 
