@@ -152,7 +152,7 @@ Phones, apps and the screen over MCP; REST adds binary APK upload, account balan
 | `uninstall_app` | Uninstall an app and delete its data. | `phone_id`, `package` |
 | `app_logs` | Read an installed app's own log lines (Android logcat, only that app's processes, crash reports included), how its processes last ended (crash, crash_native, anr, low_memory, user_requested for a force stop, …) and its newest ANR trace (the main thread's stack). | `phone_id`, `package?`, `since?`, `lines?`, `level?` |
 | `push_file` | Put a file on the phone, e.g. a game file, mod, save or document an app imports through Android's file picker: from a public download URL (up to 2 GB) or inline content. | `phone_id`, `path`, `url?`, `content?`, `encoding?` |
-| `pull_file` | Read a file from the phone's shared storage (/sdcard), e.g. a log, export or save an app wrote: text comes back as text and anything else as base64, up to 100 KB; PNG and JPEG as an image, up to 1 MB (larger files: GET /v1/phones/{id}/files over REST). | `phone_id`, `path?` |
+| `pull_file` | Read a file from the phone's shared storage (/sdcard) or an app's own private folder (/data/data/<package>/…), e.g. a log, database, export or save an app wrote: text comes back as text and anything else as base64, up to 100 KB; PNG and JPEG as an image, up to 1 MB (larger files: GET /v1/phones/{id}/files over REST). | `phone_id`, `path?` |
 | `observe` | Read the current screen as a numbered element list. | `phone_id` |
 | `act` | Run 1–20 actions on the phone in order (tap, type, swipe, scroll, keys, open or close apps, open links, waits) and stop at the first failure. | `phone_id`, `actions` |
 | `screenshot` | Take a screenshot of the phone. | `phone_id` |
