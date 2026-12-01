@@ -1,0 +1,49 @@
+provider,region,client,metric,n,failed,median_ms,p90_ms,dates
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",act,100,0,514,613,2026-12-01
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",app_install,10,0,732,1011,2026-12-01
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",cold_start_to_screenshot,10,0,15802,16604,2026-12-01
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",observe,100,0,16,81,2026-12-01
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",park,10,0,1102,1129,2026-12-01
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",ready,10,0,15193,15778,2026-12-01
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",resume_to_screenshot,10,0,13078,13923,2026-12-01
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",screenshot,100,0,571,664,2026-12-01
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",tap_to_screenshot,100,0,1088,1398,2026-12-01
+"Mobilebox, Android 12",EU (Germany),"Data center in Nuremberg, Germany",task_cost_microusd,10,0,10000,10000,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",act,100,0,517,558,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",app_install,10,0,1227,1551,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",cold_start_to_screenshot,10,0,20961,22145,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",observe,100,0,17,30,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",park,10,0,1156,1258,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",ready,10,0,19431,20255,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",resume_to_screenshot,10,0,13488,14151,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",screenshot,100,0,927,1066,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",tap_to_screenshot,100,0,1446,1639,2026-12-01
+"Mobilebox, Android 13",EU (Germany),"Data center in Nuremberg, Germany",task_cost_microusd,10,0,10000,10000,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",act,100,0,522,547,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",app_install,10,0,1463,2046,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",cold_start_to_screenshot,10,0,27594,28151,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",observe,100,0,16,33,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",park,10,0,1173,1403,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",ready,10,0,26467,26855,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",resume_to_screenshot,10,0,14022,14743,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",screenshot,100,0,960,1015,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",tap_to_screenshot,100,0,1482,1544,2026-12-01
+"Mobilebox, Android large",EU (Germany),"Data center in Nuremberg, Germany",task_cost_microusd,10,0,20000,20000,2026-12-01
+"Mobilebox, iOS simulator",service default,"Data center in Nuremberg, Germany",act,100,0,2680,2803,2026-12-01
+"Mobilebox, iOS simulator",service default,"Data center in Nuremberg, Germany",app_install,10,0,4871,5011,2026-12-01
+"Mobilebox, iOS simulator",service default,"Data center in Nuremberg, Germany",cold_start_to_screenshot,10,0,3083,3235,2026-12-01
+"Mobilebox, iOS simulator",service default,"Data center in Nuremberg, Germany",observe,100,0,775,857,2026-12-01
+"Mobilebox, iOS simulator",service default,"Data center in Nuremberg, Germany",ready,10,0,1766,1851,2026-12-01
+"Mobilebox, iOS simulator",service default,"Data center in Nuremberg, Germany",screenshot,100,0,527,871,2026-12-01
+"Mobilebox, iOS simulator",service default,"Data center in Nuremberg, Germany",tap_to_screenshot,100,0,3236,3593,2026-12-01
+"Mobilebox, iOS simulator",service default,"Data center in Nuremberg, Germany",task_cost_microusd,10,0,30000,30000,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",act,100,0,538,581,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",app_install,10,0,1775,5353,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",cold_start_to_screenshot,10,0,1426,1568,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",observe,100,0,21,38,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",park,10,0,1296,2022,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",ready,10,0,263,358,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",resume_to_screenshot,10,0,14650,15544,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",screenshot,100,0,1043,1219,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",tap_to_screenshot,100,0,1581,1787,2026-12-01
+Mobilebox,EU (Germany),"Data center in Nuremberg, Germany",task_cost_microusd,10,0,10000,10000,2026-12-01
