@@ -5,16 +5,16 @@ build-backend = "hatchling.build"
 [project]
 name = "langchain-mobilebox"
 dynamic = ["version"]
-description = "LangChain tools for Mobilebox: cloud Android phones for AI agents, over MCP and REST. $0.01 a minute."
+description = "LangChain tools for Mobilebox: cloud Android phones, iPhone and iPad simulators and real Android devices for AI agents. From $0.01 a minute."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "fifteenA, Inc.", email = "hello@mobilebox.dev" }]
 requires-python = ">=3.10"
-dependencies = ["langchain-core>=1.0,<2", "mobilebox>=0.1.0,<0.2"]
+dependencies = ["langchain-core>=1.0,<2", "mobilebox>=0.1.1,<0.2"]
 keywords = ["langchain", "langgraph", "android", "mobile", "agents", "tools"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",

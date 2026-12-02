@@ -29,7 +29,7 @@ If your client can't read environment variables in this file, paste the key in p
 
 ## Check it works
 
-- `tools/list` shows 19 tools, including `create_phone`, `observe`, `act` and `delete_phone`.
+- `tools/list` shows the Mobilebox tools, including `create_phone`, `observe`, `act` and `delete_phone`.
 - Call `create_phone`, then `observe`: you get the phone's screen as numbered elements. Then `delete_phone`.
 
 Pricing: cloud Android $0.01 a minute, iPhone and iPad simulators $0.03, billed per second; new workspaces get free credit. Docs: https://mobilebox.dev/docs

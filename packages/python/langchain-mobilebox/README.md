@@ -1,6 +1,6 @@
 # langchain-mobilebox
 
-**LangChain tools for [Mobilebox](https://mobilebox.dev): cloud Android phones your agent creates, reads, taps and types on.** Works with any LangChain or LangGraph agent and any tool-calling model. Built on the [`mobilebox`](https://pypi.org/project/mobilebox/) client.
+**LangChain tools for [Mobilebox](https://mobilebox.dev): cloud Android phones, iPhone and iPad simulators and real Android devices your agent creates, reads, taps and types on.** Works with any LangChain or LangGraph agent and any tool-calling model. Built on the [`mobilebox`](https://pypi.org/project/mobilebox/) client.
 
 ```bash
 pip install langchain-mobilebox
@@ -24,7 +24,7 @@ print(state["messages"][-1].content)
 
 | Tool | Class | Does |
 |---|---|---|
-| `mobilebox_create_phone` | `MobileboxCreatePhone` | Create a phone, wait until ready, return its id and first screen |
+| `mobilebox_create_phone` | `MobileboxCreatePhone` | Create a phone (Android, `platform: "ios"` for an iPhone or iPad, `device: "real"` for a real Android device), wait until ready, return its id and first screen |
 | `mobilebox_observe` | `MobileboxObserve` | The screen as numbered elements: `[ref] Type "text" — secondary [state] (x,y)` |
 | `mobilebox_act` | `MobileboxAct` | Run 1–20 actions (tap, type, swipe, scroll_to, open_app, wait_for…), return results and the new screen |
 | `mobilebox_screenshot` | `MobileboxScreenshot` | A PNG image block, for what the element list cannot show |
@@ -53,7 +53,7 @@ finally:
     mb.delete_phone(phone.id)
 ```
 
-A cloud phone costs $0.01 per minute while ready, billed per second; parked phones are free. New accounts start with $2 of credit. Prefer MCP? Any LangChain agent can load the same tools from `https://mobilebox.dev/mcp` with `langchain-mcp-adapters` ([example](https://github.com/mobilebox-dev/mobilebox/blob/main/examples/integrations/langgraph/agent.py)).
+A cloud or real Android phone costs $0.01 per minute while ready, an iPhone or iPad simulator $0.03, billed per second; parked phones are free. New workspaces get free credit. Prefer MCP? Any LangChain agent can load the same tools from `https://mobilebox.dev/mcp` with `langchain-mcp-adapters` ([example](https://github.com/mobilebox-dev/mobilebox/blob/main/examples/integrations/langgraph/agent.py)).
 
 ## Development
 
