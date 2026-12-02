@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "mobilebox"
 dynamic = ["version"]
-description = "Python client for Mobilebox: cloud Android phones for AI agents, over MCP and REST. $0.01 a minute."
+description = "Python client for Mobilebox: cloud Android phones, iPhone and iPad simulators and real Android devices for AI agents, over REST. From $0.01 a minute."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,7 +14,7 @@ requires-python = ">=3.10"
 dependencies = []
 keywords = ["android", "mobile", "agents", "ai", "automation", "testing", "mcp"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",

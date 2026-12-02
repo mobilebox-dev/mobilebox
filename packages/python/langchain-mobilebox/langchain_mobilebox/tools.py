@@ -1,15 +1,15 @@
-"""LangChain tools for Mobilebox cloud Android phones."""
+"""LangChain tools for Mobilebox phones: cloud Android, iPhone and iPad simulators, real Android devices."""
 
 from __future__ import annotations
 
 import base64
-from typing import Any
+from typing import Any, Literal
 
 from langchain_core.tools import BaseTool, BaseToolkit, ToolException
 from mobilebox import Mobilebox, MobileboxError
 from pydantic import BaseModel, ConfigDict, Field
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 
 def _default_client() -> Mobilebox:
@@ -35,6 +35,9 @@ class PhoneInput(BaseModel):
 
 class CreatePhoneInput(BaseModel):
     name: str | None = Field(None, description="A label for the phone")
+    platform: Literal["android", "ios"] | None = Field(None, description='"ios" for an iPhone or iPad simulator (default "android")')
+    device: Literal["cloud", "real"] | None = Field(None, description='"real" for a real Android device (default "cloud")')
+    model: str | None = Field(None, description='"ipad" for an iPad (with platform "ios"), "tablet" for an Android tablet')
     country: str | None = Field(None, description="Two-letter country code; also sets the phone's locale")
     city: str | None = Field(None, description="e.g. Berlin: sets GPS, timezone and locale to match")
     idle_timeout: int | None = Field(None, ge=60, le=3600, description="Park after this many idle seconds (default 300)")
@@ -42,12 +45,13 @@ class CreatePhoneInput(BaseModel):
 
 
 class MobileboxCreatePhone(_MobileboxTool):
-    """Create a cloud Android phone, wait until it is ready and return its id and first screen."""
+    """Create a phone (cloud Android, iPhone or iPad simulator, or real Android device), wait until ready, return its id and first screen."""
 
     name: str = "mobilebox_create_phone"
     description: str = (
-        "Create a cloud Android phone, wait until it is ready (about 1.4 s; a large phone about 20 s) and return its id and first screen. "
-        "Costs $0.01 per minute while ready: delete it when the task is done, also when it failed."
+        "Create a phone (cloud Android by default; an iPhone or iPad simulator with platform \"ios\"; a real Android device with device \"real\"), "
+        "wait until it is ready (about 1.4 s for cloud Android) and return its id and first screen. "
+        "Costs $0.01 per minute while ready ($0.03 for iPhone and iPad): delete it when the task is done, also when it failed."
     )
     args_schema: type[BaseModel] = CreatePhoneInput
 

@@ -7,9 +7,9 @@
 
 <p align="center"><b>Mobilebox: Cloud phones for your agents (hosted Android MCP server + iOS simulators)</b><br>Phones for your agents: each agent gets its own cloud Android phone over MCP, reads the screen, taps, types and installs your APK. Ready in ~1.4 s, $0.01/min, parked phones free.</p>
 
-**Mobilebox is a hosted Android MCP server that gives your AI agent a phone it can use.** Claude Code, Codex, Cursor or your own agent loop creates a cloud Android 14 phone or an iOS simulator, reads the screen as numbered elements, taps, types, installs your APK or iOS build, then parks or deletes the phone. One phone per task or pull request costs a few cents: $0.01 per phone-minute on Android, $0.03 on iOS, billed per second.
+**Mobilebox is a hosted Android MCP server that gives your AI agent a phone it can use.** Claude Code, Codex, Cursor or your own agent loop creates a cloud Android 14 phone, an iPhone or iPad simulator or a real Android device, reads the screen as numbered elements, taps, types, installs your APK or iOS build, then parks or deletes the phone. One phone per task or pull request costs a few cents: $0.01 per phone-minute on Android (cloud or real), $0.03 on iPhone and iPad, billed per second.
 
-- **Measured, 2026-11-22** ([method, scripts and CSV](benchmarks)): a Mobilebox Android phone, handed over pre-booted, was ready for its first screenshot in 1.35 s (median of 10; p90 1.51 s), down from 20.0 s that morning; a large phone boots fresh in about 20 s. The scripted task cost $0.01.
+- **Measured, 2026-11-22** ([method, scripts and CSV](benchmarks)): a Mobilebox Android phone, handed over pre-booted, was ready for its first screenshot in 1.35 s (median of 10; p90 1.51 s), down from 20.0 s that morning. A large phone boots fresh in about 17 s (first screenshot 18.9 s, median of 10, 2026-12-01). The scripted task cost $0.01.
 - **Measured, 2026-11-08**: a Mobilebox phone was ready for its first screenshot in 19.4 s (median of 10) and a 10-minute session cost $0.10. On a GitHub Actions runner, the same start took 20.3 s, against 50 s for the Android emulator with KVM and 813 s without it (one run).
 - **Fair comparison:** in the same benchmark Limrun started in 0.98 s ($0.04 a minute on its $20 plan), and Clousd lists a lower price ($0.004 a minute, as published on 2026-11-10). [All cloud phones for AI agents, compared](https://mobilebox.dev/blog/best-cloud-phones-for-ai-agents?via=readme).
 
@@ -50,9 +50,9 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/readme/stats-dark-narrow.png">
     <source media="(max-width: 600px)" srcset=".github/readme/stats-light-narrow.png">
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stats-dark.png">
-    <img src=".github/readme/stats-light.png" alt="~18 s to a ready phone · 13 MCP tools · $0.01 per phone-minute · Android 14 arm64 phones · park and resume, apps and logins kept" width="820">
+    <img src=".github/readme/stats-light.png" alt="~1.4 s to a ready phone · $0.01 per Android minute · iPhone and iPad simulators $0.03 a minute · real Android devices $0.01 a minute · park and resume, apps and logins kept" width="820">
   </picture>
-  <br><sub>Ready time: create to ready, three runs on 2026-11-04 (<a href="examples/RUNS.md">RUNS.md</a>).</sub>
+  <br><sub>Ready time: first screenshot of a cloud Android phone, median of 10 on 2026-11-22 (<a href="benchmarks">benchmarks</a>).</sub>
 </p>
 
 <p align="center">Works with &nbsp;
@@ -67,7 +67,7 @@
 
 ## Quickstart
 
-**1. Get a key.** [Sign up with GitHub](https://mobilebox.dev/signup?via=readme) ($2 of credit, 200 phone-minutes) and create an agent key in the [dashboard](https://mobilebox.dev/dashboard?via=readme).
+**1. Get a key.** [Sign up](https://mobilebox.dev/signup?via=readme) (new workspaces get free credit) and create an agent key in the [dashboard](https://mobilebox.dev/dashboard?via=readme).
 
 ```bash
 export MOBILESANDBOX_API_KEY=...   # keep it in your shell or secret manager, never in a prompt
@@ -201,11 +201,13 @@ Answers to the questions people ask before they pick a phone for their agent, ea
 | Device | Price |
 |---|---|
 | Cloud Android 14 phone (arm64) | $0.01 per phone-minute |
+| Large cloud Android phone, 4 GB RAM (`size: "large"`) | $0.02 per phone-minute |
 | iPhone and iPad (`platform: "ios"`) | $0.03 per phone-minute |
 | Real Android device (`device: "real"`) | $0.01 per phone-minute |
 | Dedicated devices | from $79 per month |
+| iOS builds from source (`build_app`, no Mac) | $0.05 per build-minute |
 
-Billed per second while a phone is ready, with a one-minute minimum per session. Boot time and parked phones are free. New accounts start with $2 of credit; add more from the dashboard. Over 100 devices: [contact sales](https://calendly.com/mustafa-yenler/30min). [Pricing](https://mobilebox.dev/pricing?via=readme).
+Billed per second while a phone is ready, with a one-minute minimum per session. Boot time and parked phones are free. New workspaces get free credit; add more from the dashboard. Over 100 devices: [contact sales](https://calendly.com/mustafa-yenler/30min). [Pricing](https://mobilebox.dev/pricing?via=readme).
 
 <details>
 <summary>Requests and sessions</summary>
@@ -255,9 +257,9 @@ Each phone is an isolated Android sandbox on Mobilebox servers in Germany, reach
 
 **Can I show a live phone inside my own web app?** Yes. `POST /v1/phones/{id}/embed` returns a signed iframe link that only your origin can frame, view-only or interactive. [App previews](https://mobilebox.dev/app-preview).
 
-**What does it cost?** $0.01 per phone-minute on Android and $0.03 for iPhone and iPad simulators, billed per second with a one-minute minimum. Parked phones are free. New accounts get $2 of credit.
+**What does it cost?** $0.01 per phone-minute on Android and $0.03 for iPhone and iPad simulators, billed per second with a one-minute minimum. Real Android devices cost $0.01, the cloud price. Parked phones are free, and new workspaces get free credit.
 
-**What it isn't:** a phone number. Mobilebox gives your agent the device, not telephony (no SMS or calls), and Google Play isn't on the phones: install the APK.
+**Can the phone get SMS codes or run Play Store apps?** Yes. The `receive_sms` action delivers a test SMS (a one-time code) to the phone's apps ([SMS and OTP testing](https://mobilebox.dev/test-sms-otp-android?via=readme)), and `google: "microg"` switches on Google services (push, Firebase Auth, Maps) for Play Store apps you install as an APK ([Play Store apps](https://mobilebox.dev/android-emulator-play-store?via=readme)).
 
 ## For agents
 

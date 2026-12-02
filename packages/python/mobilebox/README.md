@@ -1,6 +1,6 @@
 # mobilebox (Python)
 
-**Python client for [Mobilebox](https://mobilebox.dev): cloud Android phones your agent drives over REST.** Create a phone, read the screen as numbered elements, tap and type, install apps, delete the phone. Standard library only, Python 3.10+, typed.
+**Python client for [Mobilebox](https://mobilebox.dev): cloud Android phones, iPhone and iPad simulators and real Android devices your agent drives over REST.** Create a phone, read the screen as numbered elements, tap and type, install apps, delete the phone. Standard library only, Python 3.10+, typed.
 
 ```bash
 pip install mobilebox
@@ -26,13 +26,13 @@ finally:
     mb.delete_phone(phone.id)         # always clean up; park_phone() keeps apps and logins
 ```
 
-`create_phone` returns once the phone is ready (about 18 s). A new account has $2 of credit; a cloud phone costs $0.01 per minute while ready, parked phones are free.
+`create_phone` returns once the phone is ready: a cloud Android phone in about 1.4 s (first screenshot 1.35 s, [median of 10](https://mobilebox.dev/benchmarks)), a large one or one with a locale in about 17 s. Pass `platform="ios"` for an iPhone simulator (`model="ipad"` for an iPad) or `device="real"` for a real Android device. Cloud and real Android cost $0.01 per minute while ready, a large phone $0.02, iPhone and iPad $0.03, billed per second; parked phones are free, and new workspaces get free credit.
 
 ## Methods
 
 | Method | Does | REST |
 |---|---|---|
-| `create_phone(idempotency_key=None, wait=True, **options)` | Create a phone; with `wait`, return it ready. Options: `name`, `platform`, `device`, `country`, `city`, `network`, `idle_timeout`, `max_duration`, `timezone`, `locale`, `location`, `proxy`, `task` | `POST /v1/phones` |
+| `create_phone(idempotency_key=None, wait=True, **options)` | Create a phone; with `wait`, return it ready. Options: `name`, `platform` (`android`, `ios`), `device` (`cloud`, `real`), `model`, `size`, `country`, `city`, `network`, `idle_timeout`, `max_duration`, `timezone`, `locale`, `location`, `proxy`, `task` | `POST /v1/phones` |
 | `list_phones()`, `get_phone(id)` | Phones in this workspace, one phone | `GET /v1/phones[/{id}]` |
 | `park_phone(id)`, `start_phone(id)` | Shut down and stop billing; resume with apps and data | `POST /v1/phones/{id}/park`, `/start` |
 | `delete_phone(id)` | Delete the phone and everything on it | `DELETE /v1/phones/{id}` |
