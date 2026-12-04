@@ -1,0 +1,7 @@
+{
+  "name": "mobilebox",
+  "owner": { "name": "Mobilebox", "email": "hello@mobilebox.dev" },
+  "plugins": [
+    { "name": "mobilebox", "source": "./", "description": "Cloud Android phones and iPhone/iPad simulators your agent drives over MCP." }
+  ]
+}
