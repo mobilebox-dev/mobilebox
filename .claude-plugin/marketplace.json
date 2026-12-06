@@ -1,7 +1,8 @@
 {
   "name": "mobilebox",
+  "description": "Mobilebox: cloud phones for your agent.",
   "owner": { "name": "Mobilebox", "email": "hello@mobilebox.dev" },
   "plugins": [
-    { "name": "mobilebox", "source": "./", "description": "Cloud Android phones and iPhone/iPad simulators your agent drives over MCP." }
+    { "name": "mobilebox", "source": "./plugins/mobilebox", "description": "Cloud Android phones and iPhone/iPad simulators your agent drives over MCP." }
   ]
 }
