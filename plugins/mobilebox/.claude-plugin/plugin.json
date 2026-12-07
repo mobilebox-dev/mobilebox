@@ -2,10 +2,11 @@
   "name": "mobilebox",
   "version": "1.0.0",
   "description": "Cloud phones for your agent: Android phones and iPhone/iPad simulators Claude starts, reads, taps and types on over MCP. Install your app, walk a flow, take screenshots as proof.",
-  "author": { "name": "Mobilebox", "email": "hello@mobilebox.dev", "url": "https://mobilebox.dev" },
+  "author": {
+    "name": "Mobilebox", "email": "hello@mobilebox.dev", "url": "https://mobilebox.dev"
+  },
   "homepage": "https://mobilebox.dev/android-mcp-server?via=claude-plugin",
   "repository": "https://github.com/mobilebox-dev/mobilebox",
-  "privacyPolicyUrl": "https://mobilebox.dev/privacy",
   "license": "MIT",
   "icon": ".claude-plugin/icon.png",
   "keywords": ["android", "ios", "mobile", "emulator", "simulator", "testing", "mcp", "phone"]
