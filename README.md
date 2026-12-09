@@ -25,6 +25,8 @@
 <p align="center">
   <a href="https://github.com/mobilebox-dev/mobilebox/actions/workflows/ci.yml"><img src="https://github.com/mobilebox-dev/mobilebox/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://glama.ai/mcp/connectors/dev.mobilebox/mobilebox"><img src="https://glama.ai/mcp/connectors/dev.mobilebox/mobilebox/badges/score.svg" alt="Rated A on Glama"></a>
+  <a href="https://agentready.nagent.ai/launches/awards/day/2026-12-09"><img src="https://img.shields.io/badge/Nagent-%231_Agent_of_the_Day%2C_9_Dec_2026-2a46d1" alt="#1 Agent of the Day on Nagent, 9 Dec 2026"></a>
+  <a href="https://agentready.nagent.ai/agent-readiness/mobilebox.dev"><img src="https://img.shields.io/badge/agent--ready-96%2F100-2a46d1" alt="Agent-ready 96/100 (A+) on Nagent"></a>
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=dev.mobilebox/mobilebox"><img src="https://img.shields.io/badge/MCP_registry-official-2a46d1" alt="Official MCP registry: dev.mobilebox/mobilebox"></a>
   <a href="https://www.npmjs.com/package/mobilebox"><img src="https://img.shields.io/npm/v/mobilebox?color=2a46d1&label=npm" alt="npm: mobilebox"></a>
   <a href="https://mcpservers.org/servers/fifteena/mobilebox"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" height="20"></a>
