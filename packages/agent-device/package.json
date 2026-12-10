@@ -59,5 +59,9 @@
   "bugs": {
     "url": "https://github.com/mobilebox-dev/mobilebox/issues"
   },
-  "private": true
+  "private": true,
+  "agent-device": {
+    "apiVersion": 3,
+    "provider": "mobilebox"
+  }
 }

@@ -2,6 +2,8 @@
 
 Mobilebox cloud Android phones as an [agent-device](https://github.com/callstack/agent-device) provider. Your agent runs `agent-device` as usual; each session gets its own Mobilebox phone, created on the first device command and deleted when the session closes. A phone costs $0.01 a minute, billed per second; a new Android 14 phone is ready for its first screenshot in about 1.4 s ([benchmarks](https://mobilebox.dev/benchmarks)).
 
+Requires agent-device 0.22 or later (plugin contract v3).
+
 We build Mobilebox; this plugin is ours, not Callstack's. It ships inside the [`mobilebox`](https://www.npmjs.com/package/mobilebox) npm package as its `mobilebox/agent-device` export; this folder is its source. Report problems in [this repository](https://github.com/mobilebox-dev/mobilebox/issues).
 
 ## Install
