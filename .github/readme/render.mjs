@@ -11,7 +11,7 @@ import { extname, join } from 'node:path'
 const WEB = process.argv[2]
 if (!WEB) throw new Error('usage: node .github/readme/render.mjs <site checkout>/web')
 const OUT = new URL('.', import.meta.url).pathname
-const { mountain } = await import(join(WEB, 'build.ts'))
+const { mountain } = process.argv.includes('--stats-only') ? {} : await import(join(WEB, 'build.ts'))
 const rec = JSON.parse(readFileSync(join(WEB, 'static/run/recording.json'), 'utf8'))
 const TASK = 'Find the height of the Matterhorn on Wikipedia' // RUN.task in the site's build.ts
 const ANSWER = '4,478 m (14,692 ft)' // [42] in the answer step's observe text, which uses no-break spaces
@@ -62,13 +62,13 @@ h1 em { display: block; font-style: normal; color: ${t.muted}; }
 <h1>Mobile sandboxes <em>for your AI agents.</em></h1></div>`
 
 // The numbers strip: measured or read from the implementation (see the README for where each comes from).
-const STATS = [['~1.4 s', 'to a ready phone'], ['$0.01', 'per Android minute'], ['iPhone & iPad', 'simulators, $0.03/min'], ['Real Android', 'devices, $0.01/min'], ['Park & resume', 'apps and logins kept']]
-// Wide: one row on hairlines. Narrow (phones): two columns, so the labels stay readable when GitHub scales it down.
+const STATS = [['$5 free', 'starter credit, no card'], ['$10 / $100', 'monthly plans'], ['$0.01/min', 'Cloud Android'], ['1.35 s', 'Android warm start'], ['$0.03/min', 'iOS simulators'], ['$0.05/min', 'iOS builds'], ['25 tools', 'hosted MCP'], ['Custom', 'Real Android']]
+// Wide: four columns. Narrow: two columns, keeping every price readable.
 const stats = (t, narrow) => `<!doctype html><style>${css(t)}
-.canvas { display: grid; grid-template-columns: repeat(${narrow ? 2 : STATS.length}, auto); row-gap: 20px; width: max-content; padding: 16px 0; background: transparent; box-shadow: none; border-radius: 0; }
+.canvas { display: grid; grid-template-columns: repeat(${narrow ? 2 : 4}, auto); row-gap: 20px; width: max-content; padding: 16px 0; background: transparent; box-shadow: none; border-radius: 0; }
 .canvas::before { display: none; }
 div > div { display: grid; gap: 4px; padding: 0 22px; text-align: center; white-space: nowrap; }
-${narrow ? 'div > div:last-child { grid-column: 1 / -1; }' : `div > div + div { border-left: 1px solid ${t.hairline}; }`}
+${narrow ? '' : `div > div:not(:nth-child(4n + 1)) { border-left: 1px solid ${t.hairline}; }`}
 b { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 span { color: ${t.muted}; font-size: 15px; letter-spacing: -0.006em; }
 </style><div class="canvas">${STATS.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>`
@@ -157,11 +157,13 @@ const serve = async (html) => {
   await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode())) })
 }
 for (const [name, t] of Object.entries(THEMES)) {
+  if (!process.argv.includes('--stats-only')) {
   await serve(banner(t))
   const file = join(OUT, `banner-${name}.png`)
   await page.locator('.canvas').screenshot({ path: file, omitBackground: true })
   console.log(file, statSync(file).size)
 
+  }
   for (const narrow of [false, true]) {
     await serve(stats(t, narrow))
     const strip = join(OUT, `stats-${name}${narrow ? '-narrow' : ''}.png`)
@@ -169,7 +171,7 @@ for (const [name, t] of Object.entries(THEMES)) {
     console.log(strip, statSync(strip).size)
   }
 
-  if (process.argv.includes('--no-demo')) continue
+  if (process.argv.includes('--no-demo') || process.argv.includes('--stats-only')) continue
   await serve(demo(t))
   const dir = mkdtempSync(join(tmpdir(), 'readme-demo-')), list = []
   for (const [n, [state, ms]] of timeline().entries()) {

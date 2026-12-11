@@ -53,7 +53,25 @@ finally:
     mb.delete_phone(phone.id)
 ```
 
-A cloud or real Android phone costs $0.01 per minute while ready, an iPhone or iPad simulator $0.03, billed per second; parked phones are free. New workspaces get free credit. Prefer MCP? Any LangChain agent can load the same tools from `https://mobilebox.dev/mcp` with `langchain-mcp-adapters` ([example](https://github.com/mobilebox-dev/mobilebox/blob/main/examples/integrations/langgraph/agent.py)).
+## Pricing and previews
+
+$5 free starter credit, no card; then $10/month with $10 of phone time or $100/month with $100 of phone time and more phones at once. Additional usage is billed on the subscription at the same rates.
+
+| Service | Price |
+|---|---|
+| Cloud Android | $0.01/min, 1.35 s median warm start ([benchmark](https://mobilebox.dev/benchmarks)) |
+| Large Cloud Android | $0.02/min |
+| iPhone and iPad simulators | $0.03/min |
+| iOS builds | $0.05/min |
+| Real Android | Custom |
+| Managed IPs | On request |
+| BYO `proxy` | Included |
+
+Usage is billed per second; parked phones are free. [Current plans and pricing](https://mobilebox.dev/pricing).
+
+The hosted [MCP server](https://mobilebox.dev/mcp) has **25 MCP tools**, including `preview_app` for app previews. REST clients use `POST /v1/previews` ([embed guide](https://mobilebox.dev/docs/embed)); with the Python client, call `mb.request("POST", "/v1/previews", options)`. iOS builds use `build_app` or `POST /v1/builds` ([build guide](https://mobilebox.dev/docs/builds)). [Source and examples](https://github.com/mobilebox-dev/mobilebox).
+
+Prefer MCP? Any LangChain agent can load the hosted tools with `langchain-mcp-adapters` ([example](https://github.com/mobilebox-dev/mobilebox/blob/main/examples/integrations/langgraph/agent.py)).
 
 ## Development
 

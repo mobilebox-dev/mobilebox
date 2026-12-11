@@ -26,7 +26,25 @@ finally:
     mb.delete_phone(phone.id)         # always clean up; park_phone() keeps apps and logins
 ```
 
-`create_phone` returns once the phone is ready: a cloud Android phone in about 1.4 s (first screenshot 1.35 s, [median of 10](https://mobilebox.dev/benchmarks)), a large one or one with a locale in about 17 s. Pass `platform="ios"` for an iPhone simulator (`model="ipad"` for an iPad) or `device="real"` for a real Android device. Cloud and real Android cost $0.01 per minute while ready, a large phone $0.02, iPhone and iPad $0.03, billed per second; parked phones are free, and new workspaces get free credit.
+`create_phone` returns once the phone is ready. Pass `platform="ios"` for an iPhone simulator (`model="ipad"` for an iPad) or `device="real"` for a real Android device.
+
+## Pricing and previews
+
+$5 free starter credit, no card; then $10/month with $10 of phone time or $100/month with $100 of phone time and more phones at once. Additional usage is billed on the subscription at the same rates.
+
+| Service | Price |
+|---|---|
+| Cloud Android | $0.01/min, 1.35 s median warm start ([benchmark](https://mobilebox.dev/benchmarks)) |
+| Large Cloud Android | $0.02/min |
+| iPhone and iPad simulators | $0.03/min |
+| iOS builds | $0.05/min |
+| Real Android | Custom |
+| Managed IPs | On request |
+| BYO `proxy` | Included |
+
+Usage is billed per second; parked phones are free. [Current plans and pricing](https://mobilebox.dev/pricing).
+
+The hosted [MCP server](https://mobilebox.dev/mcp) has **25 MCP tools**, including `preview_app` for app previews. REST clients use `POST /v1/previews` ([embed guide](https://mobilebox.dev/docs/embed)); with the Python client, call `mb.request("POST", "/v1/previews", options)`. iOS builds use `build_app` or `POST /v1/builds` ([build guide](https://mobilebox.dev/docs/builds)). [Source and examples](https://github.com/mobilebox-dev/mobilebox).
 
 ## Methods
 

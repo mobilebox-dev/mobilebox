@@ -9,7 +9,7 @@ from langchain_core.tools import BaseTool, BaseToolkit, ToolException
 from mobilebox import Mobilebox, MobileboxError
 from pydantic import BaseModel, ConfigDict, Field
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 
 def _default_client() -> Mobilebox:
