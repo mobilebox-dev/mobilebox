@@ -52,7 +52,7 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/readme/stats-dark-narrow.png">
     <source media="(max-width: 600px)" srcset=".github/readme/stats-light-narrow.png">
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stats-dark.png">
-    <img src=".github/readme/stats-light.png" alt="~1.4 s to a ready phone · $0.01 per Android minute · iPhone and iPad simulators $0.03 a minute · real Android devices $0.01 a minute · park and resume, apps and logins kept" width="820">
+    <img src=".github/readme/stats-light.png" alt="$5 free starter credit, no card · $10/$100 monthly plans · Cloud Android $0.01/min, 1.35 s warm start · iOS simulators $0.03/min · iOS builds $0.05/min · 25 MCP tools · Real Android Custom" width="820">
   </picture>
   <br><sub>Ready time: first screenshot of a cloud Android phone, median of 10 on 2026-11-22 (<a href="benchmarks">benchmarks</a>).</sub>
 </p>
