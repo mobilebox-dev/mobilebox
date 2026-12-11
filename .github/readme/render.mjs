@@ -1,6 +1,7 @@
 // Renders the README's banner and demo (light + dark) from the website's own recorded run, in the site's design system
 // (cobalt, pixel mountain, Inter, the phone frame). Playwright and ffmpeg are not repo dependencies:
 //   NODE_PATH=<dir with playwright> PLAYWRIGHT_BROWSERS_PATH=<browsers> node .github/readme/render.mjs <site checkout>/web
+// Add --stats-only to refresh just the four stats images.
 // The site's web/ folder supplies static/run (recording.json + frames), static/fonts, static/mark.svg and mountain().
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
@@ -158,11 +159,10 @@ const serve = async (html) => {
 }
 for (const [name, t] of Object.entries(THEMES)) {
   if (!process.argv.includes('--stats-only')) {
-  await serve(banner(t))
-  const file = join(OUT, `banner-${name}.png`)
-  await page.locator('.canvas').screenshot({ path: file, omitBackground: true })
-  console.log(file, statSync(file).size)
-
+    await serve(banner(t))
+    const file = join(OUT, `banner-${name}.png`)
+    await page.locator('.canvas').screenshot({ path: file, omitBackground: true })
+    console.log(file, statSync(file).size)
   }
   for (const narrow of [false, true]) {
     await serve(stats(t, narrow))
