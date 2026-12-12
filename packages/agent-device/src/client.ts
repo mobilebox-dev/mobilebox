@@ -24,6 +24,8 @@ export type MobileboxClientOptions = Readonly<{
   baseUrl?: string;
   clientVersion: string;
   fetch?: typeof fetch;
+  /** Booking deadline; attached requests must stop even if an interactor is retained. */
+  expiresAt?: number;
 }>;
 
 /** Mobilebox's REST API (https://mobilebox.dev/openapi.json), the calls a lease needs. */
@@ -43,6 +45,9 @@ export class MobileboxClient {
     path: string,
     init: { body?: unknown; bytes?: Uint8Array; headers?: Record<string, string>; signal?: AbortSignal; timeoutMs?: number } = {},
   ): Promise<Response> {
+    if (this.options.expiresAt !== undefined && Date.now() >= this.options.expiresAt) {
+      throw new AppError('UNAUTHORIZED', 'The Mobilebox attachment expired.');
+    }
     const key = this.options.apiKey?.trim();
     if (!key) {
       throw new AppError('INVALID_ARGS', 'Mobilebox needs MOBILEBOX_API_KEY, a Mobilebox API key.', {

@@ -35,6 +35,8 @@ export type MobileboxRuntimeOptions = Readonly<{
   clientVersion: string;
   runtimeInstance?: string;
   fetch?: typeof fetch;
+  /** A phone rented by another owner; this runtime only attaches local leases. */
+  attached?: Readonly<{ phoneId: string; android: string; endsAt: number }>;
 }>;
 
 type Session = { lease: DeviceLease; phoneId: string; device: DeviceInfo; size?: Promise<{ width: number; height: number }> };
@@ -67,6 +69,8 @@ export function createMobileboxRuntime(options: MobileboxRuntimeOptions): Readon
 class MobileboxRuntimeImplementation implements MobileboxRuntime {
   readonly provider = MOBILEBOX_PROVIDER;
   private readonly client: MobileboxClient;
+  private stopped = false;
+  private readonly options: MobileboxRuntimeOptions;
   private readonly sessions = new Map<string, Session>();
 
   readonly leaseLifecycle: LeaseLifecycleProvider = {
@@ -97,7 +101,8 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
   };
 
   constructor(options: MobileboxRuntimeOptions) {
-    this.client = new MobileboxClient(options);
+    this.options = options;
+    this.client = new MobileboxClient({ ...options, expiresAt: options.attached?.endsAt });
   }
 
   ownsDevice(device: DeviceInfo): boolean {
@@ -133,8 +138,10 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
   }
 
   async shutdown(): Promise<void> {
+    this.stopped = true;
     const sessions = [...this.sessions.values()];
     this.sessions.clear();
+    if (this.options.attached) return;
     await Promise.allSettled(sessions.map(async (s) => await this.client.deletePhone(s.phoneId)));
   }
 
@@ -143,6 +150,16 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
     rejectRefusedProviderProfileFields(context?.flags, MOBILEBOX_PROFILE_FIELDS);
     const existing = this.sessions.get(lease.leaseId);
     if (existing) return { mobileboxPhoneId: existing.phoneId, device: existing.device };
+    const attached = this.options.attached;
+    if (attached) {
+      if (this.stopped) throw new AppError('COMMAND_FAILED', 'The Mobilebox attachment is shut down.');
+      context?.signal?.throwIfAborted();
+      if (Date.now() >= attached.endsAt) throw new AppError('UNAUTHORIZED', 'The Mobilebox attachment expired.');
+      if (this.sessions.size) throw new AppError('DEVICE_IN_USE', 'Another lease holds this Mobilebox attachment.');
+      const session: Session = { lease, phoneId: attached.phoneId, device: buildMobileboxDevice(lease, attached.phoneId, attached.android) };
+      this.sessions.set(lease.leaseId, session);
+      return { mobileboxPhoneId: session.phoneId, device: session.device };
+    }
     const android = mobileboxAndroidVersion(context?.flags);
     context?.signal?.throwIfAborted();
     try {
@@ -167,11 +184,12 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
     const session = this.sessions.get(lease.leaseId);
     if (session) {
       this.sessions.delete(lease.leaseId);
-      await this.client.deletePhone(session.phoneId);
+      if (!this.options.attached) await this.client.deletePhone(session.phoneId);
       return { mobileboxPhoneId: session.phoneId };
     }
     // A lease this daemon lost track of (a restart): its phone carries the lease's name.
     if (lease.leaseProvider !== this.provider || lease.backend !== MOBILEBOX_BACKEND) return undefined;
+    if (this.options.attached) return undefined;
     const deleted = await this.deleteLabelled(lease.leaseId);
     return deleted.length ? { mobileboxPhoneId: deleted[0] } : undefined;
   }
@@ -184,6 +202,7 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
 
   private sessionFor(device: DeviceInfo): Session | undefined {
     const parsed = parseMobileboxDeviceId(device.id);
+    if (this.options.attached && Date.now() >= this.options.attached.endsAt) return undefined;
     return parsed ? this.sessions.get(parsed.leaseId) : undefined;
   }
 }

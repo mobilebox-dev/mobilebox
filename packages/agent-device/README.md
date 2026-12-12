@@ -67,3 +67,10 @@ It clones that release, runs the unit test and the type check, builds, runs Call
 ## License
 
 MIT. The published package bundles parts of agent-device, which is MIT-licensed by Callstack; both notices are in [LICENSE](LICENSE).
+
+## Hosted attachments
+
+The provider also implements contract v3 `hostedAttachment.inspect/bind` for
+pre-booked Android phones. See [the shipped package's attachment contract](../mobilebox/README.md#pre-booked-phones-devicerouter--contract-v3).
+Attached runtimes use only booking credentials and never create or delete rentals;
+standalone connection and rental cleanup are unchanged.

@@ -1,6 +1,6 @@
 {
   "name": "mobilebox",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Mobilebox for AI agents: watch a phone live (npx mobilebox watch), give Vercel AI SDK agents cloud Android phones and iPhone simulators as tools, and drive Mobilebox phones from agent-device (plugin: mobilebox/agent-device).",
   "type": "module",
   "bin": {
