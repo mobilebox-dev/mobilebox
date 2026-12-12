@@ -5,6 +5,10 @@ import { AppError } from '@agent-device/kernel/errors';
 
 export const MOBILEBOX_PROVIDER = 'mobilebox';
 export const MOBILEBOX_BACKEND = 'android-instance';
+export type MobileboxPlatform = 'android' | 'ios';
+export function platformForMobileboxBackend(backend: string): MobileboxPlatform | undefined {
+  return backend === 'android-instance' ? 'android' : backend === 'ios-instance' ? 'ios' : undefined;
+}
 /** Mobilebox runs Android 12, 13 and 14 (the default) phones. */
 const ANDROID_VERSIONS = ['12', '13', '14'] as const;
 
@@ -48,25 +52,29 @@ export function mobileboxAndroidVersion(flags: Readonly<Record<string, unknown>>
   return major;
 }
 
-export function buildMobileboxDevice(lease: DeviceLease, phoneId: string, android: string): DeviceInfo {
+export function buildMobileboxDevice(lease: DeviceLease, phoneId: string, osVersion: string | undefined, platform: MobileboxPlatform = 'android'): DeviceInfo {
   return {
-    platform: 'android',
-    id: `${MOBILEBOX_PROVIDER}:android:${lease.leaseId}`,
+    platform: platform === 'ios' ? 'apple' : 'android',
+    ...(platform === 'ios' ? { appleOs: 'ios' as const } : {}),
+    id: `${MOBILEBOX_PROVIDER}:${platform}:${lease.leaseId}`,
     // The phone id whole: it is what the Mobilebox dashboard and API name the phone by.
     name: `Mobilebox ${phoneId}`,
-    kind: 'emulator',
+    kind: platform === 'ios' ? 'simulator' : 'emulator',
     target: 'mobile',
-    osVersion: android,
+    osVersion,
     booted: true,
   };
 }
 
-export function parseMobileboxDeviceId(value: string): { leaseId: string } | undefined {
+export function parseMobileboxDeviceId(value: string): { leaseId: string; platform: MobileboxPlatform } | undefined {
   const [prefix, platform, ...rest] = value.split(':');
   const leaseId = rest.join(':');
-  return prefix === MOBILEBOX_PROVIDER && platform === 'android' && leaseId ? { leaseId } : undefined;
+  return prefix === MOBILEBOX_PROVIDER && (platform === 'android' || platform === 'ios') && leaseId ? { leaseId, platform } : undefined;
 }
 
 export function isSupportedMobileboxDevice(device: DeviceInfo): boolean {
-  return parseMobileboxDeviceId(device.id) !== undefined && device.platform === 'android' && device.target === 'mobile';
+  const parsed = parseMobileboxDeviceId(device.id);
+  return !!parsed && device.target === 'mobile' && (parsed.platform === 'ios'
+    ? device.platform === 'apple' && device.appleOs === 'ios' && device.kind === 'simulator'
+    : device.platform === 'android');
 }

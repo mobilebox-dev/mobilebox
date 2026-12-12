@@ -45,7 +45,7 @@ Node 20 or newer. `npx mobilebox watch` has no dependencies; `mobilebox/ai` need
 
 ## A provider for agent-device
 
-[agent-device](https://github.com/callstack/agent-device) (Callstack) drives phones for coding agents. This package is also its Mobilebox provider plugin: each agent-device session gets its own cloud Android phone, deleted when the session closes.
+[agent-device](https://github.com/callstack/agent-device) (Callstack) drives phones for coding agents. This package is also its Mobilebox provider plugin: each agent-device session gets its own cloud Android phone or iOS simulator, deleted when the session closes.
 
 ```bash
 agent-device plugins add mobilebox
@@ -66,8 +66,8 @@ The `mobilebox/agent-device` provider also contributes `hostedAttachment.inspect
 `apiVersion: 3` and `provider: "mobilebox"`; v3 discovers attachment support on that
 runtime contribution (there is no separate hosted-attachment manifest claim).
 
-A booking supplies an `AttachmentInput` with `platform: "android"`, `sessionId`,
-`expiresAt`, `token` (the bearer accepted by the phone API), and nonsecret data:
+A booking supplies an `AttachmentInput` with `platform: "android"` or `platform: "ios"`, `sessionId`,
+`expiresAt`, `token` (an `mbx_pt1.` per-phone scoped bearer from `POST /v1/phones/{id}/tokens`), and nonsecret data:
 
 ```json
 { "phone_id": "ph_example", "baseUrl": "https://mobilebox.dev", "android": "14" }
@@ -77,7 +77,7 @@ A booking supplies an `AttachmentInput` with `platform: "android"`, `sessionId`,
 is the API prefix instead. If both are supplied they must match. URLs require
 HTTPS (HTTP loopback is allowed for testing), without embedded credentials,
 queries or fragments. `android` is optional and defaults to `14` (also `12`, `13`).
-Other data fields are refused. The stable assignment includes the normalized API
+For iOS omit `android`: `{ "phone_id": "ph_example", "baseUrl": "https://mobilebox.dev" }`. Inputs use `platform: "ios"`; the v0.22 runtime device uses `platform: "apple", appleOs: "ios", kind: "simulator", target: "mobile"`, matching Callstack’s iOS providers. Other data fields are refused. The stable assignment includes the normalized API
 prefix and phone id, never the token, so renewing credentials preserves identity.
 
 Inspection and binding perform no I/O. Binding uses only the booking's credentials,
@@ -94,3 +94,5 @@ does not add Mobilebox to DeviceRouter's hosted vendor catalog or create scoped
 booking tokens; catalog onboarding and token issuance belong to the booking service.
 The existing `connect mobilebox` flow still creates a phone on the first command
 and deletes it on lease release or shutdown.
+
+Scoped attachments only use operate routes under `/v1/phones/{phone_id}`. They never read `/v1/account` or list `/v1/phones`, park/delete rentals, install by `build_id`, or submit vault `login` fields. The booking owner revokes access with `DELETE /v1/phones/{id}/tokens` and deletes the rental separately.

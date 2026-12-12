@@ -15,9 +15,9 @@ export type MobileboxPluginOptions = {
 const loadConnection = async () => await import('./connection.ts');
 
 /**
- * Mobilebox cloud Android phones as an agent-device provider: one phone per lease, created on the
+ * Mobilebox cloud Android phones and iOS simulators as an agent-device provider: one phone per lease, created on the
  * lease's first device command and deleted when it is released, billed per second by Mobilebox
- * ($0.01 a minute). The key comes from `options.apiKey`, else `MOBILEBOX_API_KEY`.
+ * ($0.01 a minute for Android, $0.03 for iOS). The key comes from `options.apiKey`, else `MOBILEBOX_API_KEY`.
  */
 function mobilebox(options: MobileboxPluginOptions = {}): ProviderAgentDevicePlugin {
   const withKey = (host: ProviderPluginHost): ProviderPluginHost =>

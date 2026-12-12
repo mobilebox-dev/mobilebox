@@ -102,7 +102,7 @@ const GAPS = {
   uninstall: unsupported('Uninstall through the Mobilebox API (DELETE /v1/phones/{id}/apps/{package}); a new phone starts clean.'),
   headless: unsupported('Headless boot is unavailable for provider-owned devices.'),
   runtimeHints: unsupported('Runtime hints are not applied to provider-owned devices.'),
-  appleRunner: unsupported('Apple runner preparation does not apply to Android phones.'),
+  appleRunner: unsupported('Mobilebox operates simulators through its own API; no local Apple runner is needed.'),
   portReverse: unsupported('Mobilebox phones reach your local server at a public URL, not through port reverse.'),
 } satisfies Record<string, RuntimeOperationUnavailability>;
 
@@ -184,10 +184,10 @@ function mobileboxRuntimeFacts(
         unsupported: gap(unsupported('Mobilebox taps, long-presses and fills at points.')),
         tap: cell,
         longPress: cell,
-        fill: cell,
+        fill: device.platform === 'apple' ? gap(unsupported('Replace text through the iOS app’s selection controls, then type.')) : cell,
       }),
       ...scrollRuntimeOperationFacts({ scroll: cell }),
-      ...backRuntimeOperationFacts({ back: cell }),
+      ...backRuntimeOperationFacts({ back: device.platform === 'apple' ? gap(unsupported('iOS has no system back button; tap the app’s back control.')) : cell }),
       ...appEventRuntimeOperationFacts({ triggerAppEvent: gap(unsupported('Mobilebox does not open deep links through agent-device yet.')) }),
       ...systemButtonRuntimeOperationFacts({ unsupported: gap(GAPS.systemButton), home: cell }),
       ensureReady: cell,
@@ -215,7 +215,7 @@ export function createMobileboxPlatformRuntimeOwner(options: MobileboxPlatformRu
         throw new AppError('UNSUPPORTED_OPERATION', 'Mobilebox runtime owner identity does not match');
       }
       if (!isSupportedMobileboxDevice(request.device)) {
-        throw new AppError('UNSUPPORTED_PLATFORM', 'Mobilebox serves the Android phones it started');
+        throw new AppError('UNSUPPORTED_PLATFORM', 'Mobilebox serves its Android and iOS phones');
       }
       if (!live(request.device)) {
         throw new AppError('UNSUPPORTED_OPERATION', 'The Mobilebox phone for this device is no longer live', {
@@ -273,7 +273,9 @@ function bindMobileboxPhone(
     ...bindAdmittedProviderInteractorOperations({ operations: INTERACTOR_OPERATIONS, device, signal, resolveInteractor, facts: facts.operations }),
     deployApp: async (input: AppDeploymentInput) => await install(input.appPath),
     // A URL or a build output becomes a local .apk the way agent-device prepares any Android app.
-    materializeAppSource: async (input: MaterializeAppSourceInput) => await options.host.androidDeployment.prepareArtifact(input, { signal }),
+    materializeAppSource: async (input: MaterializeAppSourceInput) => device.platform === 'apple'
+      ? await options.host.appleDeployment.prepareArtifact(input, { signal })
+      : await options.host.androidDeployment.prepareArtifact(input, { signal }),
     deployMaterializedApp: async (input: DeployMaterializedAppInput) => await install(input.artifact.uploadPath ?? input.artifact.installablePath),
   } satisfies DeviceBinding<PlatformRuntimeOperations>['operations'];
   return Object.freeze({ device, owner, facts, operations: Object.freeze(operations), [Symbol.asyncDispose]: async () => undefined });

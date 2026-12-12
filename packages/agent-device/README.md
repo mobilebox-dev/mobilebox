@@ -1,6 +1,6 @@
 # Mobilebox for agent-device
 
-Mobilebox cloud Android phones as an [agent-device](https://github.com/callstack/agent-device) provider. Your agent runs `agent-device` as usual; each session gets its own Mobilebox phone, created on the first device command and deleted when the session closes. A phone costs $0.01 a minute, billed per second; a new Android 14 phone is ready for its first screenshot in about 1.4 s ([benchmarks](https://mobilebox.dev/benchmarks)).
+Mobilebox cloud Android phone or iOS simulators as an [agent-device](https://github.com/callstack/agent-device) provider. Your agent runs `agent-device` as usual; each session gets its own Mobilebox phone, created on the first device command and deleted when the session closes. A phone costs $0.01 a minute, billed per second; a new Android 14 phone is ready for its first screenshot in about 1.4 s ([benchmarks](https://mobilebox.dev/benchmarks)).
 
 Requires agent-device 0.22 or later (plugin contract v3).
 
@@ -21,6 +21,8 @@ export MOBILEBOX_API_KEY=mbx_...
 export AGENT_DEVICE_SESSION=checkout-android
 agent-device connect mobilebox
 ```
+
+For iOS, use `agent-device connect mobilebox --platform ios`. Install a local simulator `.app` directory (requires `zip` on PATH) or a zipped `.app` with `agent-device install com.example.app ./app.zip`. iOS uses native snapshot acquisition and the same screenshot pixel coordinates as Mobilebox actions. Tap an app’s back control instead of system `back`; replace text with selection controls and `type` instead of `fill`. Mobilebox assigns the simulator OS version. iOS costs $0.03/min, billed per second.
 
 `connect` checks the key and starts no phone. Pass `--provider-os-version 12` or `13` for an older Android; 14 is the default.
 
@@ -71,6 +73,6 @@ MIT. The published package bundles parts of agent-device, which is MIT-licensed 
 ## Hosted attachments
 
 The provider also implements contract v3 `hostedAttachment.inspect/bind` for
-pre-booked Android phones. See [the shipped package's attachment contract](../mobilebox/README.md#pre-booked-phones-devicerouter--contract-v3).
+pre-booked Android phones and iOS simulators. See [the shipped package's attachment contract](../mobilebox/README.md#pre-booked-phones-devicerouter--contract-v3).
 Attached runtimes use only booking credentials and never create or delete rentals;
 standalone connection and rental cleanup are unchanged.
