@@ -2,6 +2,7 @@ import type { ProviderAgentDevicePlugin, ProviderPluginHost } from 'agent-device
 
 type Connection = NonNullable<ProviderAgentDevicePlugin['contributes'][number]['connection']>;
 import { MOBILEBOX_BASE_URL_VARIABLE, MOBILEBOX_CREDENTIAL_VARIABLE } from './connection.ts';
+import { hostedAttachment } from './hosted-attachment.ts';
 import { MOBILEBOX_PROVIDER } from './device.ts';
 
 export type MobileboxPluginOptions = {
@@ -38,6 +39,7 @@ function mobilebox(options: MobileboxPluginOptions = {}): ProviderAgentDevicePlu
       credentials: {
         variables: [...(options.apiKey ? [] : [MOBILEBOX_CREDENTIAL_VARIABLE]), ...(options.baseUrl ? [] : [MOBILEBOX_BASE_URL_VARIABLE])],
       },
+      hostedAttachment,
       connection: {
         capabilities: {
           leaseKind: 'direct-device-provider',

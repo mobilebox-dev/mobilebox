@@ -58,3 +58,39 @@ agent-device snapshot -i
 ```
 
 What it supports and how it is built: [packages/agent-device](https://github.com/mobilebox-dev/mobilebox/tree/main/packages/agent-device#readme).
+
+### Pre-booked phones (DeviceRouter / contract v3)
+
+The `mobilebox/agent-device` provider also contributes `hostedAttachment.inspect` and
+`hostedAttachment.bind`. The package's existing `agent-device` metadata declares
+`apiVersion: 3` and `provider: "mobilebox"`; v3 discovers attachment support on that
+runtime contribution (there is no separate hosted-attachment manifest claim).
+
+A booking supplies an `AttachmentInput` with `platform: "android"`, `sessionId`,
+`expiresAt`, `token` (the bearer accepted by the phone API), and nonsecret data:
+
+```json
+{ "phone_id": "ph_example", "baseUrl": "https://mobilebox.dev", "android": "14" }
+```
+
+`baseUrl` defaults to `https://mobilebox.dev`; core's `proxyBaseUrl`, when present,
+is the API prefix instead. If both are supplied they must match. URLs require
+HTTPS (HTTP loopback is allowed for testing), without embedded credentials,
+queries or fragments. `android` is optional and defaults to `14` (also `12`, `13`).
+Other data fields are refused. The stable assignment includes the normalized API
+prefix and phone id, never the token, so renewing credentials preserves identity.
+
+Inspection and binding perform no I/O. Binding uses only the booking's credentials,
+ignoring factory options and ambient environment variables. A local lease exposes
+the assigned phone through the same open, snapshot, screenshot and action handlers
+as a standalone phone; only one lease can hold an attachment at a time. Close,
+lease release, expired-lease recovery and disconnect/shutdown release local state
+without creating, parking or deleting a phone. After release another lease can
+attach to the same phone; after shutdown bind a new runtime. Expired attachments
+reject device requests, including requests through a retained interactor.
+
+The booking owner must end the rental through REST. This provider support alone
+does not add Mobilebox to DeviceRouter's hosted vendor catalog or create scoped
+booking tokens; catalog onboarding and token issuance belong to the booking service.
+The existing `connect mobilebox` flow still creates a phone on the first command
+and deletes it on lease release or shutdown.
