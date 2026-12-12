@@ -1,5 +1,9 @@
 import { createHash, scryptSync } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import type {
   DeviceInventoryProvider,
   DeviceLease,
@@ -19,13 +23,15 @@ import { AppError } from '@agent-device/kernel/errors';
 import { MobileboxClient } from './client.ts';
 import {
   buildMobileboxDevice,
-  MOBILEBOX_BACKEND,
   MOBILEBOX_PROFILE_FIELDS,
   MOBILEBOX_PROVIDER,
   mobileboxAndroidVersion,
   parseMobileboxDeviceId,
+  platformForMobileboxBackend,
+  isSupportedMobileboxDevice,
+  type MobileboxPlatform,
 } from './device.ts';
-import { createMobileboxAndroidInteractor } from './interactor.ts';
+import { createMobileboxInteractor } from './interactor.ts';
 
 export type MobileboxRuntimeOptions = Readonly<{
   /** The workspace's API key (mbx_…); a lease refuses without one. */
@@ -36,7 +42,7 @@ export type MobileboxRuntimeOptions = Readonly<{
   runtimeInstance?: string;
   fetch?: typeof fetch;
   /** A phone rented by another owner; this runtime only attaches local leases. */
-  attached?: Readonly<{ phoneId: string; android: string; endsAt: number }>;
+  attached?: Readonly<{ phoneId: string; platform?: MobileboxPlatform; android?: string; endsAt: number }>;
 }>;
 
 type Session = { lease: DeviceLease; phoneId: string; device: DeviceInfo; size?: Promise<{ width: number; height: number }> };
@@ -60,7 +66,7 @@ export function createMobileboxRuntime(options: MobileboxRuntimeOptions): Readon
           ownsDevice: (device) => runtime.ownsDevice(device),
           hasLiveSession: (device) => runtime.hasLiveSession(device),
           getInteractor: (device, runner) => runtime.getInteractor(device, runner),
-          installApp: async (device, apkPath, signal) => await runtime.installApk(device, apkPath, signal),
+          installApp: async (device, appPath, signal) => await runtime.uploadApp(device, appPath, signal),
         }),
     }),
   });
@@ -76,7 +82,7 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
   readonly leaseLifecycle: LeaseLifecycleProvider = {
     allocate: async (lease, context) => await this.allocate(lease, context),
     release: async (lease) => {
-      if (lease.leaseProvider !== this.provider || lease.backend !== MOBILEBOX_BACKEND) return undefined;
+      if (lease.leaseProvider !== this.provider || !platformForMobileboxBackend(lease.backend)) return undefined;
       try {
         return { release: 'confirmed', provider: await this.release(lease) };
       } catch (error) {
@@ -86,7 +92,7 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
   };
 
   readonly recoverExpiredLease: ProviderExpiredLeaseRecovery = async (lease) => {
-    if (lease.leaseProvider !== this.provider || lease.backend !== MOBILEBOX_BACKEND) {
+    if (lease.leaseProvider !== this.provider || !platformForMobileboxBackend(lease.backend)) {
       throw new AppError('UNSUPPORTED_OPERATION', 'Mobilebox cannot recover this expired lease.', { leaseId: lease.leaseId });
     }
     await this.release(lease);
@@ -96,7 +102,7 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
     if (request.leaseProvider !== this.provider || !request.leaseId) return null;
     const session = this.sessions.get(request.leaseId);
     if (!session) return null;
-    if (request.platform && request.platform !== 'android') return [];
+    if (request.platform && request.platform !== session.device.platform) return [];
     return [session.device];
   };
 
@@ -106,7 +112,7 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
   }
 
   ownsDevice(device: DeviceInfo): boolean {
-    return parseMobileboxDeviceId(device.id) !== undefined;
+    return isSupportedMobileboxDevice(device);
   }
 
   hasLiveSession(device: DeviceInfo): boolean {
@@ -119,21 +125,35 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
     // The screen's size, read once per phone from its first screenshot (a PNG's IHDR).
     const screen = () =>
       (session.size ??= this.client.screenshot(session.phoneId).then((png) => ({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) })));
-    return createMobileboxAndroidInteractor({ client: this.client, phoneId: session.phoneId, screen });
+    return createMobileboxInteractor({ client: this.client, phoneId: session.phoneId, platform: session.device.platform === 'apple' ? 'ios' : 'android', screen });
   }
 
   async installApp(device: DeviceInfo, _app: string, appPath: string, _options?: ProviderDeviceInstallOptions): Promise<ProviderDeviceInstallResult | undefined> {
-    return await this.installApk(device, appPath);
+    return await this.uploadApp(device, appPath);
   }
 
-  /** An .apk (or a split bundle: .apks, .xapk) from the host, uploaded to the phone and installed. */
-  async installApk(device: DeviceInfo, apkPath: string, signal?: AbortSignal): Promise<ProviderDeviceInstallResult | undefined> {
+  /** Upload a local Android package or simulator .app archive; attached uploads use no build or vault fields. */
+  async uploadApp(device: DeviceInfo, appPath: string, signal?: AbortSignal): Promise<ProviderDeviceInstallResult | undefined> {
     const session = this.sessionFor(device);
     if (!session) return undefined;
-    if (!/\.(apk|apks|xapk)$/i.test(apkPath)) {
-      throw new AppError('INVALID_ARGS', `${apkPath} is not an .apk, .apks or .xapk; Mobilebox phones install Android packages.`);
+    const platform = session.device.platform === 'apple' ? 'ios' : 'android';
+    const valid = platform === 'ios' ? /\.(zip|app)$/i : /\.(apk|apks|xapk)$/i;
+    if (!valid.test(appPath)) throw new AppError('INVALID_ARGS', platform === 'ios'
+      ? 'Mobilebox iOS simulators install a zipped .app or an .app directory.'
+      : 'Mobilebox Android phones install .apk, .apks or .xapk packages.');
+    let temporary: string | undefined;
+    let installed;
+    try {
+      let uploadPath = appPath;
+      if (platform === 'ios' && (await fs.promises.stat(appPath)).isDirectory()) {
+        temporary = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'mobilebox-app-'));
+        uploadPath = path.join(temporary, 'app.zip');
+        await promisify(execFile)('zip', ['-q', '-r', '-y', uploadPath, path.basename(appPath)], { cwd: path.dirname(path.resolve(appPath)), signal });
+      }
+      installed = await this.client.install(session.phoneId, await fs.promises.readFile(uploadPath), signal, platform);
+    } finally {
+      if (temporary) await fs.promises.rm(temporary, { recursive: true, force: true });
     }
-    const installed = await this.client.install(session.phoneId, await fs.promises.readFile(apkPath), signal);
     return { packageName: installed.package, launchTarget: installed.package };
   }
 
@@ -146,31 +166,34 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
   }
 
   private async allocate(lease: DeviceLease, context?: LeaseLifecycleContext): Promise<Record<string, unknown> | undefined> {
-    if (lease.leaseProvider !== this.provider || lease.backend !== MOBILEBOX_BACKEND) return undefined;
+    if (lease.leaseProvider !== this.provider || !platformForMobileboxBackend(lease.backend)) return undefined;
     rejectRefusedProviderProfileFields(context?.flags, MOBILEBOX_PROFILE_FIELDS);
     const existing = this.sessions.get(lease.leaseId);
     if (existing) return { mobileboxPhoneId: existing.phoneId, device: existing.device };
     const attached = this.options.attached;
     if (attached) {
+      if (platformForMobileboxBackend(lease.backend) !== (attached.platform ?? 'android')) throw new AppError('INVALID_ARGS', 'The lease platform does not match the Mobilebox attachment.');
       if (this.stopped) throw new AppError('COMMAND_FAILED', 'The Mobilebox attachment is shut down.');
       context?.signal?.throwIfAborted();
       if (Date.now() >= attached.endsAt) throw new AppError('UNAUTHORIZED', 'The Mobilebox attachment expired.');
       if (this.sessions.size) throw new AppError('DEVICE_IN_USE', 'Another lease holds this Mobilebox attachment.');
-      const session: Session = { lease, phoneId: attached.phoneId, device: buildMobileboxDevice(lease, attached.phoneId, attached.android) };
+      const session: Session = { lease, phoneId: attached.phoneId, device: buildMobileboxDevice(lease, attached.phoneId, attached.android, attached.platform ?? 'android') };
       this.sessions.set(lease.leaseId, session);
       return { mobileboxPhoneId: session.phoneId, device: session.device };
     }
-    const android = mobileboxAndroidVersion(context?.flags);
+    const platform = platformForMobileboxBackend(lease.backend)!;
+    if (platform === 'ios' && context?.flags?.providerOsVersion) throw new AppError('INVALID_ARGS', 'Mobilebox assigns the iOS simulator OS version; omit --provider-os-version.');
+    const android = platform === 'android' ? mobileboxAndroidVersion(context?.flags) : undefined;
     context?.signal?.throwIfAborted();
     try {
       // The lease's own idempotency key: an allocation retried after a lost answer reaches the same phone.
-      const phone = await this.client.createPhone(leaseLabel(lease.leaseId), `agent-device-${hash(lease.leaseId)}`, { android }, context?.signal);
+      const phone = await this.client.createPhone(leaseLabel(lease.leaseId), `agent-device-${hash(lease.leaseId)}`, platform === 'ios' ? { platform } : { android }, context?.signal);
       const ready = phone.status === 'ready' ? phone : await this.client.readPhone(phone.id, context?.signal);
       if (ready.status !== 'ready') {
         await this.client.deletePhone(phone.id).catch(() => {});
         throw new AppError('COMMAND_FAILED', `The Mobilebox phone did not get ready (${ready.status}).`, { mobileboxPhoneId: phone.id });
       }
-      const session: Session = { lease, phoneId: phone.id, device: buildMobileboxDevice(lease, phone.id, android) };
+      const session: Session = { lease, phoneId: phone.id, device: buildMobileboxDevice(lease, phone.id, android ?? ready.os_version, platform) };
       this.sessions.set(lease.leaseId, session);
       return { mobileboxPhoneId: phone.id, device: session.device };
     } catch (error) {
@@ -188,7 +211,7 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
       return { mobileboxPhoneId: session.phoneId };
     }
     // A lease this daemon lost track of (a restart): its phone carries the lease's name.
-    if (lease.leaseProvider !== this.provider || lease.backend !== MOBILEBOX_BACKEND) return undefined;
+    if (lease.leaseProvider !== this.provider || !platformForMobileboxBackend(lease.backend)) return undefined;
     if (this.options.attached) return undefined;
     const deleted = await this.deleteLabelled(lease.leaseId);
     return deleted.length ? { mobileboxPhoneId: deleted[0] } : undefined;
@@ -203,7 +226,8 @@ class MobileboxRuntimeImplementation implements MobileboxRuntime {
   private sessionFor(device: DeviceInfo): Session | undefined {
     const parsed = parseMobileboxDeviceId(device.id);
     if (this.options.attached && Date.now() >= this.options.attached.endsAt) return undefined;
-    return parsed ? this.sessions.get(parsed.leaseId) : undefined;
+    const session = parsed ? this.sessions.get(parsed.leaseId) : undefined;
+    return session?.device.id === device.id && isSupportedMobileboxDevice(device) ? session : undefined;
   }
 }
 

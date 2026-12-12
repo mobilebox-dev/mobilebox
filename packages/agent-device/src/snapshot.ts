@@ -52,7 +52,8 @@ export function mobileboxScreenToUiautomatorXml(screen: MobileboxScreen, size?: 
 }
 
 /** The screen as agent-device's Android snapshot nodes, sized to the phone's screen. */
-export async function mobileboxSnapshot(screen: MobileboxScreen, size?: { width: number; height: number }): Promise<SnapshotRuntimeResult> {
+export async function mobileboxSnapshot(screen: MobileboxScreen, size?: { width: number; height: number }, platform: 'android' | 'ios' = 'android'): Promise<SnapshotRuntimeResult> {
+  if (platform === 'ios') return await mobileboxIosSnapshot(screen, size);
   const [{ parseWebDriverAndroidSnapshotNodes }, { stampSnapshotIdentity }] = await Promise.all([
     import('@agent-device/provider-webdriver/android-snapshot'),
     import('@agent-device/contracts/snapshot-producers'),
@@ -70,4 +71,34 @@ export async function mobileboxSnapshot(screen: MobileboxScreen, size?: { width:
     { nodes, keyboard, ...(viewport ? { viewport } : {}) },
     { backend: 'android', producer: 'revyl-android-tree' },
   ) satisfies SnapshotRuntimeResult;
+}
+
+/** Mobilebox observe reports iOS bounds in the same coordinate space its actions use. */
+async function mobileboxIosSnapshot(screen: MobileboxScreen, size?: { width: number; height: number }): Promise<SnapshotRuntimeResult> {
+  const [{ flattenIosTree, resolveIosAxTreeViewport }, { interpretIosNode }, { createIosSnapshotAcquisition }] = await Promise.all([
+    import('@agent-device/capture-kit/ios-ax-tree'),
+    import('@agent-device/capture-kit/ios-node-interpretation'),
+    import('@agent-device/capture-kit/ios-snapshot-acquisition'),
+  ]);
+  const types: Record<string, string> = { Text: 'StaticText', Row: 'Cell', List: 'ScrollView', Checkbox: 'CheckBox', Radio: 'RadioButton' };
+  const tree = screen.elements.map(e => {
+    const [x, y, right, bottom] = e.bounds;
+    return {
+      type: e.state.includes('password') ? 'SecureTextField' : types[e.type] ?? e.type,
+      label: e.type === 'TextField' ? e.desc ?? undefined : e.text ?? e.desc ?? undefined,
+      ...(e.type === 'TextField' ? { value: e.text ?? undefined } : {}),
+      identifier: e.id ?? undefined,
+      frame: { x, y, width: right - x, height: bottom - y },
+      enabled: !e.state.includes('disabled'),
+      selected: e.state.includes('selected'),
+      ...(['Switch', 'Checkbox', 'Radio'].includes(e.type) ? { value: e.state.includes('checked') ? '1' : '0' } : {}),
+    };
+  });
+  const viewport = resolveIosAxTreeViewport(tree, size ? snapshotViewportSizeFrom({ x: 0, y: 0, ...size }) : undefined);
+  return createIosSnapshotAcquisition({
+    producer: 'revyl-ios-tree',
+    ...acquireProviderKeyboard({ nodes: flattenIosTree(tree).map(node => interpretIosNode(node)), viewport: viewport.kind === 'missing' ? null : viewport.rect }),
+    viewport,
+    lineage: { targetId: screen.app ?? 'mobilebox' },
+  });
 }

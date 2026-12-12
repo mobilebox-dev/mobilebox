@@ -1,7 +1,7 @@
 import { AppError } from '@agent-device/kernel/errors';
 
 /** A Mobilebox phone as the REST API returns it (the fields this plugin reads). */
-export type MobileboxPhone = Readonly<{ id: string; name: string; status: string; android?: string }>;
+export type MobileboxPhone = Readonly<{ id: string; name: string; status: string; android?: string; platform?: 'android' | 'ios'; os_version?: string }>;
 /** One element of a phone's screen: what `GET /v1/phones/{id}/observe` lists. */
 export type MobileboxElement = Readonly<{
   ref: number;
@@ -84,9 +84,9 @@ export class MobileboxClient {
   }
 
   /** Creates a phone and waits until it is ready; the idempotency key makes a retried create reach the same phone. */
-  async createPhone(name: string, idempotencyKey: string, options: { android?: string }, signal?: AbortSignal): Promise<MobileboxPhone> {
+  async createPhone(name: string, idempotencyKey: string, options: { android?: string; platform?: 'ios' }, signal?: AbortSignal): Promise<MobileboxPhone> {
     return await this.json('POST', '/v1/phones?wait=ready', {
-      body: { name, ...(options.android ? { android: options.android } : {}) },
+      body: { name, ...options },
       headers: { 'idempotency-key': idempotencyKey },
       signal,
       timeoutMs: 300_000,
@@ -131,8 +131,8 @@ export class MobileboxClient {
     return Buffer.from(await (await this.request('GET', `/v1/phones/${id}/screenshot`, { signal })).arrayBuffer());
   }
 
-  async install(id: string, apk: Uint8Array, signal?: AbortSignal): Promise<{ package: string; version_name?: string | null }> {
-    return await this.json('POST', `/v1/phones/${id}/apps?grant_permissions=true`, { bytes: apk, signal, timeoutMs: 600_000 });
+  async install(id: string, apk: Uint8Array, signal?: AbortSignal, platform: 'android' | 'ios' = 'android'): Promise<{ package: string; version_name?: string | null }> {
+    return await this.json('POST', `/v1/phones/${id}/apps?grant_permissions=true`, { bytes: apk, signal, timeoutMs: 600_000, ...(platform === 'ios' ? { headers: { 'content-type': 'application/zip' } } : {}) });
   }
 
   async uninstall(id: string, pkg: string, signal?: AbortSignal): Promise<void> {

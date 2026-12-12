@@ -10,11 +10,12 @@ export const MOBILEBOX_BASE_URL_VARIABLE = 'MOBILEBOX_API_URL';
 
 type Env = Readonly<Record<string, string | undefined>>;
 
-function requireAndroid(flags: CliFlags): 'android' {
-  if (flags.platform !== undefined && flags.platform !== 'android') {
-    throw new AppError('INVALID_ARGS', 'Mobilebox serves Android phones here; leave --platform out or pass android.');
+function requirePlatform(flags: CliFlags): 'android' | 'ios' {
+  if (flags.platform !== undefined && flags.platform !== 'android' && flags.platform !== 'ios') {
+    throw new AppError('INVALID_ARGS', 'Mobilebox serves Android and iOS phones; pass android or ios.');
   }
-  return 'android';
+  if (flags.platform === 'ios' && flags.providerOsVersion) throw new AppError('INVALID_ARGS', 'Mobilebox assigns the iOS simulator OS version; omit --provider-os-version.');
+  return flags.platform === 'ios' ? 'ios' : 'android';
 }
 
 /** `agent-device connect mobilebox`: the profile a lease reads. No phone starts until a device command. */
@@ -25,11 +26,12 @@ export function resolveMobileboxConnection({ flags, env }: { flags: CliFlags; en
       hint: 'Create one at https://mobilebox.dev/dashboard.',
     });
   }
-  mobileboxAndroidVersion(flags);
+  const platform = requirePlatform(flags);
+  if (platform === 'android') mobileboxAndroidVersion(flags);
   return {
     profile: {
       leaseProvider: MOBILEBOX_PROVIDER,
-      platform: requireAndroid(flags),
+      platform,
       ...(flags.providerOsVersion ? { providerOsVersion: flags.providerOsVersion } : {}),
     } as const,
   };
@@ -47,7 +49,8 @@ export async function verifyMobileboxConnection({
   clientVersion: string;
   fetch?: typeof globalThis.fetch;
 }): Promise<ProviderConnectionVerification> {
-  const android = mobileboxAndroidVersion(flags);
+  const platform = requirePlatform(flags);
+  const android = platform === 'android' ? mobileboxAndroidVersion(flags) : undefined;
   const client = new MobileboxClient({
     apiKey: env[MOBILEBOX_CREDENTIAL_VARIABLE],
     baseUrl: env[MOBILEBOX_BASE_URL_VARIABLE],
@@ -59,7 +62,7 @@ export async function verifyMobileboxConnection({
     provider: MOBILEBOX_PROVIDER,
     service: 'Mobilebox',
     verificationMessage: 'Mobilebox key verified.',
-    device: { status: 'deferred', name: `Mobilebox cloud Android ${android} phone`, platform: 'android' },
-    app: { status: 'missing', message: 'Install an APK once the phone starts: agent-device install <app> <path-to.apk>.' },
+    device: { status: 'deferred', name: platform === 'ios' ? 'Mobilebox iOS simulator' : `Mobilebox cloud Android ${android} phone`, platform },
+    app: { status: 'missing', message: platform === 'ios' ? 'Install a simulator .app or .zip once the phone starts.' : 'Install an APK once the phone starts: agent-device install <app> <path-to.apk>.' },
   };
 }

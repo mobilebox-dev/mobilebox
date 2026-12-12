@@ -10,12 +10,12 @@ import type { MobileboxClient } from './client.ts';
  * points, apps by package, the screen through observe and screenshot. Points are screen pixels, as
  * observe reports them.
  */
-export type MobileboxPhoneSession = Readonly<{ client: MobileboxClient; phoneId: string; screen(): Promise<{ width: number; height: number }> }>;
+export type MobileboxPhoneSession = Readonly<{ client: MobileboxClient; phoneId: string; platform?: 'android' | 'ios'; screen(): Promise<{ width: number; height: number }> }>;
 
 const DEFAULT_LONG_PRESS_MS = 800;
 const px = (v: number) => Math.max(0, Math.round(v));
 
-export function createMobileboxAndroidInteractor(session: MobileboxPhoneSession): Interactor {
+export function createMobileboxInteractor(session: MobileboxPhoneSession): Interactor {
   const act = async (...actions: Record<string, unknown>[]) => await session.client.act(session.phoneId, actions);
   const unsupported = (command: string, message: string): never => {
     throw new AppError('UNSUPPORTED_OPERATION', message, { command });
@@ -47,6 +47,7 @@ export function createMobileboxAndroidInteractor(session: MobileboxPhoneSession)
     },
     /** Taps the field at the point and replaces its text. */
     async fill(x: number, y: number, text: string, delayMs?: number): Promise<FillBackendResult> {
+      if (session.platform === 'ios') unsupported('fill', 'Replace text through the iOS app’s selection controls, then type.');
       if (delayMs && delayMs > 0) unsupported('fill', 'Mobilebox fills a field at once; drop --delay-ms.');
       await act({ type: 'type', text, target: { x: px(x), y: px(y) }, clear: true });
       return { textEntryReadiness: 'focused-element' };
@@ -82,9 +83,10 @@ export function createMobileboxAndroidInteractor(session: MobileboxPhoneSession)
         session.client.observe(session.phoneId),
         session.screen(),
       ]);
-      return await mobileboxSnapshot(screen, size);
+      return await mobileboxSnapshot(screen, size, session.platform);
     },
     async back() {
+      if (session.platform === 'ios') unsupported('back', 'iOS has no system back button; tap the app’s back control from a snapshot.');
       await act({ type: 'back' });
     },
     async home() {

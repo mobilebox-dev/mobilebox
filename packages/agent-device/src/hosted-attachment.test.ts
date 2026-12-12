@@ -22,7 +22,7 @@ test('inspect is pure, assignment survives credential renewal and changes with d
 });
 
 test.each([
-  { platform: 'ios' }, { token: '' }, { expiresAt: 'bad' },
+  { platform: 'web' }, { token: '' }, { expiresAt: 'bad' },
   { data: {} }, { data: { phone_id: '../account' } }, { data: { phone_id: 'a', apiKey: 'secret' } },
   { data: { phone_id: 'a', android: '15' } }, { data: { phone_id: 'a', baseUrl: 'http://example.com' } },
   { data: { phone_id: 'a', baseUrl: 'https://user:pass@example.com' } },
