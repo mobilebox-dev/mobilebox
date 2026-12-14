@@ -30,7 +30,7 @@ finally:
 
 ## Pricing and previews
 
-$5 free starter credit, no card; then $10/month with $10 of phone time or $100/month with $100 of phone time and more phones at once. Additional usage is billed on the subscription at the same rates.
+$2 free starter credit + 15 free iOS simulator minutes, no card; then $10/month with $10 of phone time or $100/month with $100 of phone time and more phones at once. Additional usage is billed on the subscription at the same rates.
 
 | Service | Price |
 |---|---|
