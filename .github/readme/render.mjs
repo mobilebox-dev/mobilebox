@@ -63,7 +63,7 @@ h1 em { display: block; font-style: normal; color: ${t.muted}; }
 <h1>Mobile sandboxes <em>for your AI agents.</em></h1></div>`
 
 // The numbers strip: measured or read from the implementation (see the README for where each comes from).
-const STATS = [['$5 free', 'starter credit, no card'], ['$10 / $100', 'monthly plans'], ['$0.01/min', 'Cloud Android'], ['1.35 s', 'Android warm start'], ['$0.03/min', 'iOS simulators'], ['$0.05/min', 'iOS builds'], ['25 tools', 'hosted MCP'], ['Custom', 'Real Android']]
+const STATS = [['$2 free', 'starter credit, no card'], ['$10 / $100', 'monthly plans'], ['$0.01/min', 'Cloud Android'], ['1.35 s', 'Android warm start'], ['$0.03/min', 'iOS simulators'], ['$0.05/min', 'iOS builds'], ['25 tools', 'hosted MCP'], ['Custom', 'Real Android']]
 // Wide: four columns. Narrow: two columns, keeping every price readable.
 const stats = (t, narrow) => `<!doctype html><style>${css(t)}
 .canvas { display: grid; grid-template-columns: repeat(${narrow ? 2 : 4}, auto); row-gap: 20px; width: max-content; padding: 16px 0; background: transparent; box-shadow: none; border-radius: 0; }
