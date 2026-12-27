@@ -69,6 +69,22 @@
 
 ## Quickstart
 
+**Claude Code or Codex: install the plugin.** Sign in once in the browser, no key to copy. Your agent checks for an emulator, simulator or connected phone on your machine first, and starts a cloud phone when there is none.
+
+```bash
+# Claude Code (from Anthropic's plugin directory), then run /mcp inside it to sign in
+claude plugin install mobilebox@anthropic-plugin-directory
+
+# Codex
+codex plugin marketplace add mobilebox-dev/mobilebox
+codex plugin add mobilebox@mobilebox
+codex mcp login mobilebox
+```
+
+If your Claude Code doesn't find it, run `claude plugin marketplace add mobilebox-dev/mobilebox`, then `claude plugin install mobilebox@mobilebox`.
+
+**Any other client, or with an API key:**
+
 **1. Get a key.** [Sign up](https://mobilebox.dev/signup?via=readme) (new workspaces get free credit) and create an agent key in the [dashboard](https://mobilebox.dev/dashboard?via=readme).
 
 ```bash
@@ -237,7 +253,7 @@ Each phone is an isolated Android sandbox on Mobilebox servers in Germany, reach
 
 ## FAQ
 
-**How can I give Claude Code an Android phone?** Run the `claude mcp add` command in the [Quickstart](#quickstart) with a Mobilebox key. Claude Code gets a cloud Android phone it can read and control, with nothing to install: no Android SDK, ADB or emulator. Walkthrough: [how Claude Code tests your Android app](https://mobilebox.dev/blog/claude-code-android-app-testing).
+**How can I give Claude Code an Android phone?** Install the plugin from the [Quickstart](#quickstart) and sign in once. Claude Code gets a cloud Android phone it can read and control, without the Android SDK, ADB or an emulator on your machine. Walkthrough: [how Claude Code tests your Android app](https://mobilebox.dev/blog/claude-code-android-app-testing).
 
 **Is there a hosted Android MCP server for Claude Code, Cursor or Codex?** Yes: `https://mobilebox.dev/mcp`, Streamable HTTP, with OAuth or a bearer key. The phones run in our cloud, so it also works from CI runners and cloud sandboxes where no emulator can run. [Android MCP server](https://mobilebox.dev/android-mcp-server).
 
